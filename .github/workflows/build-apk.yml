@@ -20,21 +20,22 @@ jobs:
         id: locate
         run: |
           if [ -f "settings.gradle.kts" ]; then
-            echo "dir=." >> "$GITHUB_OUTPUT"
+            DIR="."
           elif [ -f "UltraDim-Android/settings.gradle.kts" ]; then
-            echo "dir=UltraDim-Android" >> "$GITHUB_OUTPUT"
+            DIR="UltraDim-Android"
           elif [ -f "UltraDim-Android.zip" ]; then
             unzip -q -o UltraDim-Android.zip -d _src
-            FOUND=$(find _src -name "settings.gradle.kts" -printf '%h\n' | head -n 1)
-            if [ -z "$FOUND" ]; then
+            DIR=$(find _src -name "settings.gradle.kts" -printf '%h\n' | head -n 1)
+            if [ -z "$DIR" ]; then
               echo "::error::settings.gradle.kts not found inside UltraDim-Android.zip"
               exit 1
             fi
-            echo "dir=$FOUND" >> "$GITHUB_OUTPUT"
           else
             echo "::error::No Gradle project or UltraDim-Android.zip found in repository root."
             exit 1
           fi
+          sed -i 's/org.jetbrains.kotlin.plugin.android/org.jetbrains.kotlin.android/g' "$DIR/gradle/libs.versions.toml"
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
