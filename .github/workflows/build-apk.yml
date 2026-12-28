@@ -34,6 +34,13 @@ jobs:
             echo "::error::No Gradle project or UltraDim-Android.zip found in repository root."
             exit 1
           fi
+
+          TILE="$DIR/app/src/main/java/com/afeef/ultradim/service/DimoraTileService.kt"
+          if ! grep -q "SuppressLint" "$TILE"; then
+            sed -i 's/import android\.app\.PendingIntent/import android.annotation.SuppressLint\nimport android.app.PendingIntent/' "$TILE"
+            sed -i 's/@Suppress("DEPRECATION")/@Suppress("DEPRECATION")\n            @SuppressLint("StartActivityAndCollapseDeprecated")/' "$TILE"
+          fi
+
           echo "dir=$DIR" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 21
