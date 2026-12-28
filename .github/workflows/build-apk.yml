@@ -34,7 +34,6 @@ jobs:
             echo "::error::No Gradle project or UltraDim-Android.zip found in repository root."
             exit 1
           fi
-          sed -i 's/org.jetbrains.kotlin.plugin.android/org.jetbrains.kotlin.android/g' "$DIR/gradle/libs.versions.toml"
           echo "dir=$DIR" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 21
@@ -51,7 +50,7 @@ jobs:
       - name: Configure Maven Central mirror fallback
         run: |
           mkdir -p "$HOME/.gradle/init.d"
-          cat << 'EOF' > "$HOME/.gradle/init.d/maven-mirror.gradle"
+          cat << 'INNER_EOF' > "$HOME/.gradle/init.d/maven-mirror.gradle"
           allprojects {
               buildscript {
                   repositories {
@@ -74,7 +73,7 @@ jobs:
                   }
               }
           }
-          EOF
+          INNER_EOF
 
       - name: Run unit tests
         working-directory: ${{ steps.locate.outputs.dir }}
